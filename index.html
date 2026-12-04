@@ -1,0 +1,85 @@
+<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Felvételi Gyakorló 2027</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--fg:#182033;--mut:#5c667d;--ac:#3150c8;--bd:#dde1ec}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10131c;--card:#1a1f2d;--fg:#e9ecf5;--mut:#a2abc2;--ac:#93a8ff;--bd:#2d3448}}
+:root[data-theme=dark]{--bg:#10131c;--card:#1a1f2d;--fg:#e9ecf5;--mut:#a2abc2;--ac:#93a8ff;--bd:#2d3448}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:24px 16px}
+h1{margin:0}h2{margin-top:36px}a{color:var(--ac)}.m{color:var(--mut)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.n{font-size:1.7rem;font-weight:700;color:var(--ac);font-variant-numeric:tabular-nums}
+.past{opacity:.6}
+button,select,input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);max-width:100%}
+button{cursor:pointer}
+</style>
+<main>
+<h1>Központi felvételi gyakorló 2027</h1>
+<p class="m">4., 6. és 8. osztályosoknak és szüleiknek. Nem hivatalos oldal.</p>
+<p><a href="gyakorlas.html"><b>➡ Feladatlapok megoldása az oldalon (8. osztály)</b></a></p><h2>Visszaszámlálók</h2><div class="g" id="cd"></div>
+<p class="m">A határnapoknál a számláló a nap végéig számol, de az iskola korábbi időpontot is megadhat.</p>
+<h2>Gyakorlás hivatalos feladatlapokon</h2>
+<div class="c"><p><select id="g" aria-label="Évfolyam"><option value="8">8. osztályos</option><option value="6">6. osztályos</option><option value="4">4. osztályos</option></select> <select id="sub" aria-label="Tantárgy"><option value="M">Matematika</option><option value="A">Magyar nyelv</option></select></p>
+<div class="g" id="cards"></div>
+<h2>Oldd meg itt (saját gyakorlófeladatok, nem hivatalos)</h2>
+<div class="c"><button id="qm">Új matek sor</button> <button id="qa">Magyar sor</button><div id="q"></div><button id="chk">Ellenőrzés</button> <b id="res"></b></div>
+<h2>Válaszlap hivatalos feladatlaphoz</h2>
+<div class="c"><p class="m">Írd ide a válaszaidat, majd a javítókulcs alapján add meg feladatonként a pontot.</p><div id="sheet"></div><button id="more">Új feladat</button> <b id="sum"></b></div>
+<h2>Próbavizsga-időzítő</h2>
+<div class="c"><p>Nyomtasd ki a feladatlapot, indítsd el az órát, és csak a végén nézd meg a javítókulcsot. Tantárgyanként 45 perc.</p>
+<div class="n" id="t">45:00</div><button id="s">Indítás</button> <button id="r">Újra</button></div>
+<h2>Eredménynapló</h2>
+<div class="c"><p><input id="nm" placeholder="Pl. 2025 magyar"> <input id="pt" type="number" min="0" max="50" placeholder="Pont (0–50)"> <button id="add">Mentés</button></p><ul id="log"></ul><p id="avg" class="m"></p><button id="clr">Napló törlése</button><p class="m">Az adatok csak ebben a böngészőben maradnak.</p></div>
+<h2>Gyakorlási tippek</h2>
+<ul><li>Hetente egy teljes próbavizsga, valódi időméréssel.</li><li>A hibás feladatokat néhány nap múlva oldjátok meg újra.</li><li>Gyakoroljátok, melyik feladatot érdemes átugrani és később visszatérni rá.</li></ul>
+<p class="m">Dátumok forrása: a felvételi eljárás 2026/2027-es időrendi áttekintése. Ellenőrizd az oktatas.hu-n és az iskolánál.</p>
+</main>
+<script>
+const E=[["Jelentkezés a központi írásbelire","2026-12-01T23:59:59+01:00","2026. dec. 1."],
+["Központi írásbeli","2027-01-23T10:00:00+01:00","2027. jan. 23. 10:00"],
+["Pótló írásbeli","2027-02-03T14:00:00+01:00","2027. febr. 3. 14:00"],
+["Értesítés az eredményről","2027-02-12T23:59:59+01:00","legkésőbb febr. 12."],
+["Jelentkezési lapok beadása","2027-02-22T23:59:59+01:00","legkésőbb febr. 22."],
+["Szóbeli időszak kezdete","2027-03-01T00:00:00+01:00","márc. 1–19."],
+["Módosítási időszak vége","2027-04-08T23:59:59+02:00","ápr. 6–8."],
+["Egyeztetett felvételi jegyzék","2027-04-29T00:00:00+02:00","ápr. 29."],
+["Értesítés a felvételről","2027-05-07T23:59:59+02:00","legkésőbb máj. 7."],
+["Beiratkozás","2027-06-24T00:00:00+02:00","jún. 24–25."]];
+const $=i=>document.getElementById(i);
+function cd(){$("cd").innerHTML=E.map(([n,d,l])=>{let s=Math.floor((new Date(d)-Date.now())/1000);return `<div class="c${s<0?' past':''}"><b>${n}</b><div class="m">${l}</div><div class="n">${s<0?'Elmúlt':Math.floor(s/86400)+' nap '+Math.floor(s%86400/3600)+' ó '+Math.floor(s%3600/60)+' p'}</div></div>`}).join('')}
+cd();setInterval(cd,30000);
+let left=2700,end=0,h;
+const show=()=>$("t").textContent=left?String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Lejárt az idő!';
+function stop(){clearInterval(h);h=0;$("s").textContent='Indítás'}
+$("s").onclick=()=>{if(h)return stop();if(!left)left=2700;end=Date.now()+left*1000;$("s").textContent='Szünet';h=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));show();if(!left)stop()},250)};
+$("r").onclick=()=>{stop();left=2700;show()};
+let L=[];try{L=JSON.parse(localStorage.getItem('fl'))||[]}catch(e){}
+function draw(){const u=$("log");u.textContent='';L.forEach(x=>{const li=document.createElement('li');li.textContent=x.n+': '+x.p+' / 50';u.append(li)});$("avg").textContent=L.length?'Átlag: '+(L.reduce((a,x)=>a+x.p,0)/L.length).toFixed(1)+' pont':'Még nincs mentett eredmény.';try{localStorage.setItem('fl',JSON.stringify(L))}catch(e){}}
+$("add").onclick=()=>{const n=$("nm").value.trim(),v=$("pt").value,p=Number(v);if(n&&v!==''&&p>=0&&p<=50){L.push({n,p});$("nm").value=$("pt").value='';draw()}};
+$("clr").onclick=()=>{L=[];draw()};draw();
+const H={M:["Olvasd el kétszer a feladatot, és húzd alá, mit kérdez.","Írd ki az adatokat, vagy készíts rajzot vagy táblázatot.","Próbáld ki kisebb számokkal, vagy indulj el visszafelé.","Ellenőrizd a mértékegységeket, és helyettesítsd vissza az eredményt."],A:["Először a kérdést olvasd el, aztán keresd a választ a szövegben.","Figyeld meg, hány elemet kér a feladat, és ne írj többet.","Helyesírásnál gondold át a szótövet és a toldalékot.","Fogalmazás előtt írj vázlatot: bevezetés, tárgyalás, befejezés."]};
+const link=(t,u)=>{const a=document.createElement('a');a.textContent=t;a.href=u;a.target='_blank';a.rel='noopener';const p=document.createElement('p');p.append(a);return p};
+const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;return b};
+function render(){const g=$("g").value,m=$("sub").value,box=$("cards");box.textContent='';
+for(let y=2026;y>=2001;y--)for(const v of y>=2021?[1,2]:[0]){
+const c=document.createElement('div');c.className='c';const name=`${y} ${m=='M'?'matek':'magyar'}, ${g}. o.${v==2?' (pótló)':''}`;
+const h=document.createElement('b');h.textContent=name;c.append(h);
+if(!v){c.append(link('Keresés a hivatalos összesítőben','https://www.oktatas.hu/kozneveles/kozepfoku_felveteli_eljaras/kozponti_feladatsorok'));box.append(c);continue}
+const u=`https://www.oktatas.hu/pub_bin/dload/kozoktatas/beiskolazas/feladatsorok/${y}/${m}${g}_${y}_${v}_`;
+c.append(link('Feladatlap (PDF)',u+'fl.pdf'));
+const o=document.createElement('p');o.className='m';let i=0;
+const sol=document.createElement('div');sol.hidden=true;sol.append(link('Javítókulcs megnyitása (PDF)',u+'ut.pdf'));
+c.append(btn('Segítség',()=>{o.textContent=H[m][i++%4]}),' ',btn('Megoldás',()=>{sol.hidden=!sol.hidden}),o,sol,btn('Pontot írok be',()=>{$("nm").value=name;$("pt").focus()}));box.append(c)}}
+$("g").onchange=$("sub").onchange=render;render();
+
+(()=>{const $=i=>document.getElementById(i),r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let Q=[];
+function math(){const a=r(12,60),b=r(3,9),c=r(5,40),k=r(2,12)*20,p=[10,25,50,75][r(0,3)],x=r(3,15),w=r(4,20),h=r(4,20);
+return [[`${a} · ${b} + ${c} = ?`,a*b+c],[`Mennyi ${k} ${p}%-a?`,k*p/100],[`${b}x + ${c} = ${b*x+c}. Mennyi x?`,x],[`Egy téglalap oldalai ${w} cm és ${h} cm. Hány cm a kerülete?`,2*(w+h)],[`${b} óra hány perc?`,b*60]]}
+const hu=()=>[["Melyik a helyes? (muszáj / muszály)","muszáj"],["Írd le a „jó” melléknév középfokát!","jobb"],["Milyen szófajú a „fut” szó? (egy szó)","ige"],["Mi a „bátor” ellentéte?","gyáva"],["Válaszd el: asztal (kötőjellel)","asz-tal"]];
+function load(l){Q=l;$("res").textContent='';$("q").textContent='';l.forEach(([t],i)=>{const p=document.createElement('p'),n=document.createElement('input'),m=document.createElement('span');p.textContent=(i+1)+'. '+t+' ';n.setAttribute('aria-label',t);p.append(n,m);$("q").append(p)})}
+$("qm").onclick=()=>load(math());$("qa").onclick=()=>load(hu());
+$("chk").onclick=()=>{let ok=0;[...$("q").children].forEach((p,i)=>{const good=p.querySelector('input').value.trim().toLowerCase().replace(',','.')===String(Q[i][1]);ok+=good;p.querySelector('span').textContent=good?' ✅':' ❌ Helyes: '+Q[i][1]});$("res").textContent=ok+' / '+Q.length};
+let n=0;function row(){const p=document.createElement('p'),a=document.createElement('input'),b=document.createElement('input');a.placeholder=(++n)+'. válasz';b.type='number';b.min=0;b.placeholder='pont';b.className='sp';b.oninput=()=>$("sum").textContent='Összesen: '+[...document.querySelectorAll('.sp')].reduce((t,e)=>t+Number(e.value),0)+' pont';p.append(a,' ',b);$("sheet").append(p)}
+$("more").onclick=row;for(let i=0;i<10;i++)row();load(math())})();
+</script></html>
